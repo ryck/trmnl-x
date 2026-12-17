@@ -11,6 +11,12 @@ Pages rotate on each device wake-up:
 | **Family** | Ages (years/months/days) for each person, Christmas countdown, month calendar with weekends + UK and Spanish regional bank holidays, guest Wi-Fi QR code |
 | **Outside** | Detailed weather: conditions, summary, wind/UV/humidity/pressure/visibility/rain tiles, 24 h temperature + rain chart, 8-day outlook |
 
+| Home | Family | Outside |
+|---|---|---|
+| ![Home](docs/home.png) | ![Family](docs/family.png) | ![Outside](docs/outside.png) |
+
+<sub>Rendered with a demo config, quantised to the panel's 16 greys exactly as the device receives them.</sub>
+
 Every page shares a header (time, date, weather, sunrise, sunset, moon phase, Wi-Fi signal, battery) and a footer with a random compliment.
 
 ## How it works
