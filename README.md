@@ -3,6 +3,8 @@
 A home dashboard for the [TRMNL X](https://trmnl.com) e-ink display (1872×1404, 16 greys), plus a tiny
 [BYOS](https://docs.trmnl.com/go/diy/byos) server that renders it and serves it to the device — no TRMNL cloud needed.
 
+**Website:** [trmnl-x.ryck.dev](https://trmnl-x.ryck.dev) — screens, how it works, and the full config and API reference.
+
 Pages rotate on each device wake-up:
 
 | Page | Shows |
