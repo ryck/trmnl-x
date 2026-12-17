@@ -76,10 +76,36 @@ chmod 600 ~/.config/trmnl/config.json
 | `bins.holidayExceptions` | `{"original-date": "revised-date"}` for bank-holiday changes. |
 | `bins.source` | Optional note: where the schedule came from. |
 | `wifi.ssid`, `.password`, `.security` | Guest network for the QR code (`WPA`, `WEP` or `nopass`). Only the QR is shown, never the password. Omit `wifi` to hide it. |
+| `complimentsFile` | Optional path to your own compliments file, used **instead of** the defaults in [`compliments.json`](compliments.json). Relative paths resolve next to `config.json`. |
+| `compliments` | Optional entries **added to** the list in use, under the same keys (see below). |
 | `server.port` | BYOS server port (default `4322`). |
 | `server.pages` | Playlist order (default `["home", "family", "outside"]`). |
 | `server.refreshSeconds` | How long the device sleeps between wake-ups (default `300`). |
 | `server.renderMinutes` | How often pages are re-rendered (default `5`). |
+
+### Compliments
+
+The footer picks one compliment per render by weighted lottery, like [MagicMirror's compliments module](https://docs.magicmirror.builders/modules/compliments.html): every pool that matches the moment goes in the draw with its weight.
+
+| Key | When | Weight |
+|---|---|---|
+| `YYYY-MM-DD` | That exact date | 400 |
+| `MM-DD` | That day every year (e.g. `12-25`) | 300 |
+| `birthday` | Someone in `people[]` has a birthday; `{name}` is replaced | 300 |
+| `morning`, `afternoon`, `evening`, `night` | 9–12, 12–18, 18–22, otherwise | 60 |
+| `day_<weather>`, `night_<weather>` | Current OpenWeather condition (`clear`, `clouds`, `rain`, `drizzle`, `snow`, `thunderstorm`, `mist`…) by day or night | 40 |
+| `<weather>` | Same, any time | 30 |
+| `holiday` | Today is a UK or Spanish regional bank holiday | 50 |
+| `anytime` | Fallback when fewer than 10 match | 10 |
+
+Each key's weight is shared by its entries, so a single `"12-25": ["Happy Christmas!"]` still wins most of the time on the day.
+
+```jsonc
+// config.json
+"compliments": { "anytime": ["You make this house a home"], "12-03": ["Happy anniversary!"] }
+```
+
+To replace the defaults entirely, mount your own file next to `config.json` and set `"complimentsFile": "compliments.json"`.
 
 ## Designing (live preview)
 

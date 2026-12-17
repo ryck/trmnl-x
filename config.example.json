@@ -61,6 +61,14 @@
     "password": "guest-password",
     "security": "WPA"
   },
+  "compliments": {
+    "anytime": [
+      "You make this house a home"
+    ],
+    "12-03": [
+      "Happy anniversary!"
+    ]
+  },
   "server": {
     "port": 4322,
     "pages": [

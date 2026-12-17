@@ -1,6 +1,7 @@
 // Fetches live data and writes out/dashboard.html sized for TRMNL X (1872x1404).
 // Usage: node render.mjs
 import fs from "node:fs";
+import path from "node:path";
 import net from "node:net";
 
 // IPv6 is unreachable here and IPv4 connects slowly; give each address 3s instead of 250ms.
@@ -8,7 +9,8 @@ net.setDefaultAutoSelectFamilyAttemptTimeout(3000);
 
 // All personal settings and secrets live in one file outside the code:
 // ~/.config/trmnl/config.json (override with TRMNL_CONFIG). See config.example.json.
-const CONFIG = JSON.parse(fs.readFileSync(process.env.TRMNL_CONFIG ?? `${process.env.HOME}/.config/trmnl/config.json`, "utf8"));
+const CONFIG_PATH = process.env.TRMNL_CONFIG ?? `${process.env.HOME}/.config/trmnl/config.json`;
+const CONFIG = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
 process.env.TZ = CONFIG.timezone;
 const W = 1872, H = 1404;
 const API = CONFIG.api;
@@ -144,8 +146,31 @@ const [weather, buses, aqi, uk, es, esNext] = await Promise.all([
 const ukDays = new Set((uk?.["england-and-wales"]?.events ?? []).map((e) => e.date));
 const esDays = new Set([...(es ?? []), ...(esNext ?? [])]
   .filter((h) => h.global || (h.counties ?? []).includes(ES_REGION)).map((h) => h.date));
-const compliments = JSON.parse(fs.readFileSync("compliments.json", "utf8"));
-const compliment = compliments[Math.floor(Math.random() * compliments.length)];
+// Compliments are picked by weight, as in MagicScreen: a specific date beats a birthday, then the
+// time of day, the weather (day/night first), a bank holiday, and finally the general pool.
+// Each category's weight is shared by its items, so one "Happy Christmas!" isn't drowned out by
+// seven morning greetings.
+// The defaults are compliments.json. config.json `complimentsFile` swaps in your own file instead
+// (relative paths resolve next to config.json), and `compliments` adds entries under the same keys.
+const compliment = (() => {
+  const file = CONFIG.complimentsFile ? path.resolve(path.dirname(CONFIG_PATH), CONFIG.complimentsFile) : "compliments.json";
+  const pool = JSON.parse(fs.readFileSync(file, "utf8"));
+  for (const [k, v] of Object.entries(CONFIG.compliments ?? {})) pool[k] = [...(pool[k] ?? []), ...v];
+  const today = ymd(now), md = today.slice(5), h = now.getHours();
+  const timeOfDay = h >= 9 && h < 12 ? "morning" : h >= 12 && h < 18 ? "afternoon" : h >= 18 && h < 22 ? "evening" : "night";
+  const c = weather?.current, cond = c?.weather?.[0]?.main?.toLowerCase();
+  const dayNight = c && (c.dt < c.sunrise || c.dt > c.sunset) ? "night" : "day";
+  const birthdays = PEOPLE.filter((p) => p.born.slice(5, 10) === md)
+    .flatMap((p) => (pool.birthday ?? []).map((t) => t.replaceAll("{name}", p.name)));
+  const weighted = [
+    [pool[today], 400], [pool[md], 300], [birthdays, 300], [pool[timeOfDay], 60],
+    [cond && pool[`${dayNight}_${cond}`], 40], [cond && pool[cond], 30],
+    [(ukDays.has(today) || esDays.has(today)) && pool.holiday, 50],
+  ].flatMap(([list, w]) => (list || []).map((text, _, all) => ({ text, w: w / all.length })));
+  if (weighted.length < 10) weighted.push(...(pool.anytime ?? []).map((text, _, all) => ({ text, w: 10 / all.length })));
+  let r = Math.random() * weighted.reduce((sum, x) => sum + x.w, 0);
+  return (weighted.find((x) => (r -= x.w) <= 0) ?? weighted[0])?.text ?? "";
+})();
 
 // ---------- blocks ----------
 const bar = (pct) => `<div class="bar"><div style="width:${pct}%"></div></div>`;
