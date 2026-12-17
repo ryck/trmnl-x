@@ -1,0 +1,74 @@
+{
+  "timezone": "Europe/London",
+  "api": "https://your-proxy.example.com/api",
+  "location": {
+    "lat": 51.5072,
+    "lon": -0.1276,
+    "aqiCity": "London"
+  },
+  "busStop": {
+    "id": "490000000X",
+    "name": "Your Stop"
+  },
+  "trains": {
+    "from": "CRS",
+    "to": "CRS",
+    "label": "Home → Work",
+    "token": "YOUR_REALTIME_TRAINS_TOKEN"
+  },
+  "spainRegion": {
+    "code": "ES-GA",
+    "name": "Galicia"
+  },
+  "people": [
+    {
+      "name": "Alex",
+      "born": "1990-01-01T00:00",
+      "timeUnknown": true
+    },
+    {
+      "name": "Sam",
+      "born": "2020-06-15T08:30"
+    }
+  ],
+  "bins": {
+    "source": "https://your-council.example/waste/123",
+    "cutoffHour": 7,
+    "collections": [
+      {
+        "name": "Food",
+        "icon": "trash-apple",
+        "dayOfWeek": 3,
+        "frequency": "weekly",
+        "weekOffset": 0,
+        "referenceDate": "2024-12-03"
+      },
+      {
+        "name": "Recycling",
+        "icon": "recycle",
+        "dayOfWeek": 3,
+        "frequency": "biweekly",
+        "weekOffset": 0,
+        "referenceDate": "2024-12-03"
+      }
+    ],
+    "holidayExceptions": {
+      "2026-12-25": "2026-12-28"
+    }
+  },
+  "wifi": {
+    "ssid": "Guest",
+    "password": "guest-password",
+    "security": "WPA"
+  },
+  "server": {
+    "port": 4322,
+    "pages": [
+      "home",
+      "family",
+      "outside"
+    ],
+    "refreshSeconds": 300,
+    "renderMinutes": 5
+  }
+}

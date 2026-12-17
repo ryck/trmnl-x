@@ -1,0 +1,17 @@
+services:
+  trmnl:
+    image: ghcr.io/ryck/trmnl-x-server:latest
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    container_name: trmnl-x
+    restart: unless-stopped
+    ports:
+      - "4322:4322" # must match server.port in config.json
+    volumes:
+      - ./config.json:/home/node/.config/trmnl/config.json:ro # all settings + secrets
+      - data:/app/server/data # device keys + rendered PNGs
+      - cache:/app/.cache # last good API responses + icons
+volumes:
+  data:
+  cache:
