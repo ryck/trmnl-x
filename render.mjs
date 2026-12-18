@@ -1,4 +1,4 @@
-// Fetches live data and writes out/dashboard.html sized for TRMNL X (1872x1404).
+// Fetches live data and writes out/<page>.html (home, family, outside) sized for TRMNL X (1872x1404).
 // Usage: node render.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -249,7 +249,7 @@ const aqiBlock = (all = false) => {
 
 const busBlock = async (n = 6) => {
   const arr = (buses ?? []).sort((a, b) => a.timeToStation - b.timeToStation).slice(0, n);
-  return `<h2>${await icon("bus-front", 36)} ${BUS_STOP.name}</h2>${arr.length ? arr.map((b) => {
+  return `<h2>${await icon("bus-front", 36)} ${esc(BUS_STOP.name)}</h2>${arr.length ? arr.map((b) => {
     const m = Math.floor(b.timeToStation / 60);
     return `<div class="bus"><span class="route">${esc(b.lineName)}</span><span class="dest">${esc(b.destinationName)}</span><span class="mins">${m < 1 ? "due" : m + "'"}</span></div>`;
   }).join("") : `<div class="err">No buses</div>`}`;
@@ -322,7 +322,7 @@ async function getTrains() {
 
 const trainsBlock = async (n = 3) => {
   const t = await getTrains().catch((e) => ({ error: e.message }));
-  const head = `<h2>${await icon("train-front", 36)} ${TRAINS.label}</h2>`;
+  const head = `<h2>${await icon("train-front", 36)} ${esc(TRAINS.label)}</h2>`;
   if (t.error) return head + `<div class="err">${esc(t.error)}</div>`;
   const rows = t.trains.filter((x) => x.exp >= +now).slice(0, n);
   if (!rows.length) return head + `<div class="err">No trains in the next 2 hours</div>`;

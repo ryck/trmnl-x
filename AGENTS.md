@@ -25,7 +25,7 @@ There is no build step, framework or test suite: plain Node ESM, one dependency 
 3. **Helpers.**
    - `cached(key, url)`: fetches JSON with a 10 s timeout and saves it to `.cache/<key>.json`; if the fetch fails it returns the last good copy, or `null`. Use it for every new external call so a flaky API never blanks a widget. (The one exception is `getTrains()`, which needs a token exchange and keeps its own 60 s cache in `.cache/trains.json`.)
    - `icon(name, size = 48, stroke = 2)`: inline SVG from `icons/<name>.svg` or [Lucide](https://lucide.dev) (fetched once, cached in `.cache/`). Returns `""` if offline.
-   - `esc(s)`: HTML-escape. **Escape every string that came from an API or config** in new code (a few older titles, like the bus stop name, are not escaped yet).
+   - `esc(s)`: HTML-escape. **Escape every string that came from an API or config** in new code.
    - `ymd(d)` → `2026-12-25`, `hm(d)` → `08:00`, `DAY` = ms in a day.
 4. **Data.** One `Promise.all` under `// ---------- data ----------` fetches weather, buses, AQI and holidays in parallel. Trains are fetched in `getTrains()`.
 5. **Blocks.** Each widget is a `xxxBlock()` function (some `async`, because of `icon()`) that returns an HTML string. Most start with `<h2>${await icon(...)} Title</h2>`. Empty states: if the widget is **not configured**, return `""` so it disappears; if it is configured but the **data is missing or empty**, keep the heading and show `<div class="err">No buses</div>` (see `busBlock`, `trainsBlock`, `aqiBlock`).
