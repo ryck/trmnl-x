@@ -1,5 +1,7 @@
 # trmnl-x
 
+![Status: alpha](https://img.shields.io/badge/status-alpha-d08700) — still in development: config keys, pages and the image may change between versions.
+
 [![trmnl-x cycling through its Home, Family and Outside screens](https://trmnl-x.ryck.dev/og.gif)](https://trmnl-x.ryck.dev)
 
 A home dashboard for the [TRMNL X](https://trmnl.com) e-ink display (1872×1404, 16 greys), plus a tiny
