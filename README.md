@@ -1,5 +1,7 @@
 # trmnl-x
 
+[![trmnl-x cycling through its Home, Family and Outside screens](https://trmnl-x.ryck.dev/og.gif)](https://trmnl-x.ryck.dev)
+
 A home dashboard for the [TRMNL X](https://trmnl.com) e-ink display (1872×1404, 16 greys), plus a tiny
 [BYOS](https://docs.trmnl.com/go/diy/byos) server that renders it and serves it to the device — no TRMNL cloud needed.
 
