@@ -289,22 +289,35 @@ const calendarBlock = (big = false) => {
 // Realtime Trains (data.rtt.io), same calls as MMM-UK-Realtime-Trains v2.
 // Cached for 60s so live-reload re-renders stay under RTT's 10 req/min limit.
 const TRAINS = CONFIG.trains;
+// Not cached(): RTT needs a token exchange and Bearer headers. Falls back to the last good copy when RTT fails.
 async function getTrains() {
   if (!TRAINS.token) return { error: "Add trains.token to config.json" };
   const cacheFile = ".cache/trains.json";
-  if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < 60e3) return JSON.parse(fs.readFileSync(cacheFile, "utf8"));
+  const saved = fs.existsSync(cacheFile) ? fs.statSync(cacheFile).mtimeMs : 0;
+  if (Date.now() - saved < 60e3) return JSON.parse(fs.readFileSync(cacheFile, "utf8"));
+  const result = await fetchTrains().catch((e) => ({ error: e.message }));
+  if (!result.error) {
+    fs.mkdirSync(".cache", { recursive: true });
+    fs.writeFileSync(cacheFile, JSON.stringify(result));
+    return result;
+  }
+  console.warn("fetch failed (trains):", result.error);
+  return saved ? JSON.parse(fs.readFileSync(cacheFile, "utf8")) : result;
+}
+async function fetchTrains() {
   const token = TRAINS.token;
   let access = token;
-  const t = await fetch("https://data.rtt.io/api/get_access_token", { headers: { Authorization: `Bearer ${token}` } });
+  const t = await fetch("https://data.rtt.io/api/get_access_token", { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10000) });
   if (t.ok) access = (await t.json()).token;
   else if (t.status !== 401 && t.status !== 403) return { error: `RTT token error (HTTP ${t.status})` };
   const r = await fetch(`https://data.rtt.io/gb-nr/location?code=${TRAINS.from}&filterTo=${TRAINS.to}&timeWindow=120`, {
     headers: { Authorization: `Bearer ${access}`, Accept: "application/json" },
+    signal: AbortSignal.timeout(10000),
   });
   if (r.status === 204) return { trains: [] };
   if (!r.ok) return { error: `RTT error (HTTP ${r.status})` };
   const data = await r.json();
-  const result = {
+  return {
     trains: (data.services ?? []).filter((s) => s.scheduleMetadata?.inPassengerService !== false).map((s) => {
       const dep = s.temporalData?.departure ?? {}, pl = s.locationMetadata?.platform ?? {};
       const sched = new Date(dep.scheduleAdvertised), exp = new Date(dep.realtimeActual || dep.realtimeForecast || dep.scheduleAdvertised);
@@ -315,9 +328,6 @@ async function getTrains() {
       };
     }),
   };
-  fs.mkdirSync(".cache", { recursive: true });
-  fs.writeFileSync(cacheFile, JSON.stringify(result));
-  return result;
 }
 
 const trainsBlock = async (n = 3) => {

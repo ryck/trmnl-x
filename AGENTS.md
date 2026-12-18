@@ -23,7 +23,7 @@ There is no build step, framework or test suite: plain Node ESM, one dependency 
 1. **Config.** `CONFIG` is parsed from `config.json`; `process.env.TZ` is set from `CONFIG.timezone`. Constants such as `API`, `LAT`/`LON`, `BUS_STOP`, `PEOPLE`, `BINS` are pulled out near the top (`TRAINS` sits next to `getTrains()`).
 2. **Time.** `now` is the current time, or `process.argv[2]` (`node render.mjs "2026-12-25T08:00"`). Use `now`, never `new Date()`, so fake dates work.
 3. **Helpers.**
-   - `cached(key, url)`: fetches JSON with a 10 s timeout and saves it to `.cache/<key>.json`; if the fetch fails it returns the last good copy, or `null`. Use it for every new external call so a flaky API never blanks a widget. (The one exception is `getTrains()`, which needs a token exchange and keeps its own 60 s cache in `.cache/trains.json`.)
+   - `cached(key, url)`: fetches JSON with a 10 s timeout and saves it to `.cache/<key>.json`; if the fetch fails it returns the last good copy, or `null`. Use it for every new external call so a flaky API never blanks a widget. (The one exception is `getTrains()`, which needs a token exchange and Bearer headers; it reuses `.cache/trains.json` for 60 s and falls back to it when RTT fails.)
    - `icon(name, size = 48, stroke = 2)`: inline SVG from `icons/<name>.svg` or [Lucide](https://lucide.dev) (fetched once, cached in `.cache/`). Returns `""` if offline.
    - `esc(s)`: HTML-escape. **Escape every string that came from an API or config** in new code.
    - `ymd(d)` → `2026-12-25`, `hm(d)` → `08:00`, `DAY` = ms in a day.
