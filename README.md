@@ -109,6 +109,8 @@ To replace the defaults entirely, mount your own file next to `config.json` and 
 
 ## Designing (live preview)
 
+Extending it with your own widgets, pages or data sources? [AGENTS.md](AGENTS.md) maps the code and has step-by-step recipes; point your AI coding agent at it.
+
 Needs Node 22+ and Google Chrome.
 
 ```sh
