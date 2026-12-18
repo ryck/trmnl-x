@@ -1,6 +1,6 @@
 # trmnl-x
 
-![Status: alpha](https://img.shields.io/badge/status-alpha-d08700) — still in development: config keys, pages and the image may change between versions.
+![Status: alpha](https://img.shields.io/badge/status-alpha-e7000b) — still in development: config keys, pages and the image may change between versions.
 
 [![trmnl-x cycling through its Home, Family and Outside screens](https://trmnl-x.ryck.dev/og.gif)](https://trmnl-x.ryck.dev)
 
