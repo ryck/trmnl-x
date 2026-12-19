@@ -10,7 +10,8 @@ A guide for AI coding agents (and humans) changing trmnl-x: what lives where, ho
 | `style.css` | All styles, inlined into every page. `$W` / `$H` are replaced with 1872 / 1404. |
 | `compliments.json` | Default compliments for the footer, keyed by date, time of day, weather and so on. |
 | `icons/` | Custom SVGs (moon phases, bin types). They win over a Lucide icon of the same name. |
-| `config.example.json` | Every config key with placeholder values. The real file lives at `~/.config/trmnl/config.json` (or `TRMNL_CONFIG`). |
+| `config.example.json` | Every config key with placeholder values. The real file is `config.json` next to it (git-ignored; `/app/config.json` in Docker; override with `TRMNL_CONFIG`). |
+| `CHANGELOG.md` | User-facing changes by day. The website shows a copy. |
 | `dev.mjs` | Live preview at `http://localhost:4321`. Re-runs `render.mjs` when `render.mjs`, `style.css` or `compliments.json` change. |
 | `server/index.mjs` | The BYOS server (Hono): runs `render.mjs`, screenshots each page with headless Chromium, cuts it to 16 greys with `sharp`, and serves the device API. |
 | `server/Dockerfile`, `server/compose.yaml` | The published image (`ghcr.io/ryck/trmnl-x-server`) and how to run it. |
@@ -115,3 +116,5 @@ Follow `batteryItem` / `wifiItem`: read a value from `process.env`, return `item
 
 - Image: `docker buildx build --platform linux/amd64 -f server/Dockerfile -t ghcr.io/ryck/trmnl-x-server:latest --push .` (forks: use your own registry name).
 - When config keys, compliments rules or the device API change, update the README and the website reference ([trmnl-x.ryck.dev](https://trmnl-x.ryck.dev), `src/data/reference.ts` in its repo).
+- When a commit changes what users see or do (widgets, pages, config keys, the server, the image), add a line to `CHANGELOG.md` under today's date, in Added, Changed, Removed or Fixed. One line per bullet, no nesting, only inline code and absolute links. Skip docs, screenshots and refactors. Commit hashes are optional, since a commit can't include its own.
+- After any change to `CHANGELOG.md`, sync the website's copy: run `pnpm sync:changelog && pnpm test` in `~/Projects/Repos/trmnl-x.ryck.dev` (skip if it isn't there). Commit and push it there only when asked, since a push deploys the site.

@@ -1,0 +1,29 @@
+# Changelog
+
+What changed in how trmnl-x works, newest first and grouped by day. Docs, screenshots and other internal changes are left out.
+
+## 2026-12-19
+
+### Changed
+
+- `config.json` is read from the project folder instead of `~/.config/trmnl/config.json`. Move yours with `mv ~/.config/trmnl/config.json .`, or set `TRMNL_CONFIG` to keep it where it is.
+- In Docker, mount `config.json` at `/app/config.json` instead of `/home/node/.config/trmnl/config.json`. The [`compose.yaml`](https://github.com/ryck/trmnl-x/blob/main/server/compose.yaml) is updated.
+
+### Fixed
+
+- A missing or invalid `config.json` prints what to do instead of a stack trace.
+
+## 2026-12-18
+
+### Fixed
+
+- Trains fall back to the last good copy when Realtime Trains fails, and every API call times out after 10 seconds. ([1442d4a](https://github.com/ryck/trmnl-x/commit/1442d4a))
+- Bus stop and train station names are HTML-escaped. ([4debc04](https://github.com/ryck/trmnl-x/commit/4debc04))
+
+## 2026-12-17
+
+### Added
+
+- The dashboard renderer and BYOS server for the TRMNL X: Home, Family and Outside pages, cut to 16 greys and served to the device. ([1402537](https://github.com/ryck/trmnl-x/commit/1402537))
+- The live preview shows page icons, the render status and a fake device chip. ([e7c9559](https://github.com/ryck/trmnl-x/commit/e7c9559))
+- Compliments are weighted by date, birthdays, time of day, weather and holidays, and can be added to or replaced from `config.json`. ([3356065](https://github.com/ryck/trmnl-x/commit/3356065))

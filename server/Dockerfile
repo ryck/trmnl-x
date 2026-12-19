@@ -16,7 +16,7 @@ RUN cd server && npm ci --omit=dev
 COPY render.mjs style.css compliments.json ./
 COPY icons icons
 COPY server/index.mjs server/
-RUN mkdir -p out .cache server/data /home/node/.config/trmnl && chown -R node:node /app /home/node
+RUN mkdir -p out .cache server/data && chown -R node:node /app
 
 USER node
 EXPOSE 4322

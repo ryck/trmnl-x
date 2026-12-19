@@ -14,7 +14,17 @@ import sharp from "sharp";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DATA = path.join(import.meta.dirname, "data");
-const CONFIG = JSON.parse(fs.readFileSync(process.env.TRMNL_CONFIG ?? `${process.env.HOME}/.config/trmnl/config.json`, "utf8"));
+const CONFIG_PATH = path.resolve(process.env.TRMNL_CONFIG ?? path.join(ROOT, "config.json"));
+const CONFIG = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+  } catch (e) {
+    console.error(e.code === "ENOENT"
+      ? `No config found at ${CONFIG_PATH}\nCopy config.example.json to it and fill it in, or set TRMNL_CONFIG. See "Configuration" in the README.`
+      : `Could not read config ${CONFIG_PATH}: ${e.message}`);
+    process.exit(1);
+  }
+})();
 const { port: PORT = 4322, pages: PAGES = ["home", "family", "outside"], refreshSeconds: REFRESH_SECONDS = 300, renderMinutes: RENDER_MINUTES = 5 } = CONFIG.server ?? {};
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const W = 1872, H = 1404;

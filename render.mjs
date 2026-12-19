@@ -7,10 +7,10 @@ import net from "node:net";
 // IPv6 is unreachable here and IPv4 connects slowly; give each address 3s instead of 250ms.
 net.setDefaultAutoSelectFamilyAttemptTimeout(3000);
 
-// All personal settings and secrets live in one file outside the code:
-// ~/.config/trmnl/config.json (override with TRMNL_CONFIG). See config.example.json.
-const CONFIG_PATH = process.env.TRMNL_CONFIG ?? `${process.env.HOME}/.config/trmnl/config.json`;
-const CONFIG = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+// All personal settings and secrets live in one git-ignored file next to this one:
+// config.json (override with TRMNL_CONFIG). See config.example.json.
+const CONFIG_PATH = path.resolve(process.env.TRMNL_CONFIG ?? path.join(import.meta.dirname, "config.json"));
+const CONFIG = loadConfig(CONFIG_PATH);
 process.env.TZ = CONFIG.timezone;
 const W = 1872, H = 1404;
 const API = CONFIG.api;
@@ -19,6 +19,28 @@ const BUS_STOP = CONFIG.busStop;
 const ES_REGION = CONFIG.spainRegion.code;
 const PEOPLE = CONFIG.people;
 const BINS = CONFIG.bins;
+
+function loadConfig(file) {
+  let text;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+    console.error(`No config found at ${file}
+
+Create it from the example and fill in your own values:
+  cp config.example.json ${path.relative(process.cwd(), file) || file}
+
+Or point TRMNL_CONFIG at another file. See "Configuration" in the README.`);
+    process.exit(1);
+  }
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    console.error(`Config ${file} is not valid JSON: ${e.message}`);
+    process.exit(1);
+  }
+}
 
 const now = process.argv[2] ? new Date(process.argv[2]) : new Date();
 const DAY = 864e5;
