@@ -53,14 +53,13 @@ Unknown devices get `status: 202` (poll again) — never a firmware reset.
 
 ## Configuration
 
-Everything personal — location, people, stops, schedules **and secrets** — lives in a single `config.json` that is never committed or baked into the image. The code looks for it at `~/.config/trmnl/config.json` (override with `TRMNL_CONFIG=/path/to/config.json`).
+Everything personal — location, people, stops, schedules **and secrets** — lives in a single `config.json` in the project folder. It is git-ignored and never baked into the image (Docker mounts it at `/app/config.json`). Override the path with `TRMNL_CONFIG=/path/to/config.json`.
 
 Start from the example:
 
 ```sh
-mkdir -p ~/.config/trmnl
-cp config.example.json ~/.config/trmnl/config.json
-chmod 600 ~/.config/trmnl/config.json
+cp config.example.json config.json
+chmod 600 config.json
 ```
 
 | Key | Description |
@@ -109,7 +108,7 @@ Each key's weight is shared by its entries, so a single `"12-25": ["Happy Christ
 "compliments": { "anytime": ["You make this house a home"], "12-03": ["Happy anniversary!"] }
 ```
 
-To replace the defaults entirely, mount your own file next to `config.json` and set `"complimentsFile": "compliments.json"`.
+To replace the defaults entirely, put your own file next to `config.json` (in Docker, mount it into `/app`) and set `"complimentsFile": "my-compliments.json"`. Don't name it `compliments.json`, or it replaces the defaults file itself.
 
 ## Designing (live preview)
 

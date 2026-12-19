@@ -9,8 +9,8 @@ services:
     ports:
       - "4322:4322" # must match server.port in config.json
     volumes:
-      - ./config.json:/home/node/.config/trmnl/config.json:ro # all settings + secrets
-      # - ./compliments.json:/home/node/.config/trmnl/compliments.json:ro # with "complimentsFile": "compliments.json"
+      - ./config.json:/app/config.json:ro # all settings + secrets
+      # - ./my-compliments.json:/app/my-compliments.json:ro # with "complimentsFile": "my-compliments.json"
       - data:/app/server/data # device keys + rendered PNGs
       - cache:/app/.cache # last good API responses + icons
 volumes:
