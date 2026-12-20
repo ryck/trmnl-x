@@ -11,7 +11,7 @@ What changed in how trmnl-x works, newest first and grouped by day. Docs, screen
 
 ### Changed
 
-- `spainRegion` is replaced by `holidays`, and UK holidays come from Nager.Date instead of gov.uk. To keep UK and Spanish holidays, use `"holidays": [{"country": "GB", "region": "GB-ENG", "label": "UK bank holiday", "localNames": true}, {"country": "ES", "region": "ES-MD", "label": "Spain / Madrid"}]` with your own region.
+- `spainRegion` is replaced by `holidays`, and UK holidays come from Nager.Date instead of gov.uk. To keep UK and Spanish holidays, list both calendars, as [`config.example.json`](https://github.com/ryck/trmnl-x/blob/main/config.example.json) does.
 
 ### Fixed
 
