@@ -14,7 +14,7 @@ Pages rotate on each device wake-up:
 | Page | Shows |
 |---|---|
 | **Home** | Current weather, today's summary, next 24 h (with sunrise/sunset), 7-day forecast, air quality, year/month/week progress, live buses, live trains, next bin day |
-| **Family** | Ages (years/months/days) for each person, Christmas countdown, month calendar with weekends + UK and Spanish regional bank holidays (listed by day and name below it), guest Wi-Fi QR code |
+| **Family** | Ages (years/months/days) for each person, Christmas countdown, month calendar with weekends and up to two sets of bank holidays (listed by day and name below it), guest Wi-Fi QR code |
 | **Outside** | Detailed weather: conditions, summary, wind/UV/humidity/pressure/visibility/rain tiles, 24 h temperature + rain chart, 8-day outlook |
 
 | Home | Family | Outside |
@@ -72,7 +72,11 @@ chmod 600 config.json
 | `trains.from`, `trains.to` | CRS station codes for [Realtime Trains](https://www.realtimetrains.co.uk) (e.g. `KGX`, `EDB`). |
 | `trains.label` | Widget title. |
 | `trains.token` | Realtime Trains API token (`data.rtt.io`). Refresh tokens are exchanged automatically. |
-| `spainRegion.code`, `.name` | ISO 3166-2 region for Spanish regional holidays from [Nager.Date](https://date.nager.at) (e.g. `ES-MD`, Madrid). UK holidays come from [gov.uk](https://www.gov.uk/bank-holidays.json) (England & Wales). |
+| `holidays` | Up to two bank holiday calendars from [Nager.Date](https://date.nager.at), each `{"country", "region", "label", "localNames"}`. The first is filled on the calendar, the second outlined. Default: `[{"country": "GB", "region": "GB-ENG", "label": "UK bank holiday", "localNames": true}]`. |
+| `holidays[].country` | [Country code](https://date.nager.at/Country) (e.g. `GB`, `ES`, `DE`). |
+| `holidays[].region` | Optional ISO 3166-2 region, adding its own holidays to the nationwide ones (e.g. `GB-SCT`, `ES-MD`). Without it, only nationwide holidays are shown, which in the UK leaves out Easter Monday and the August bank holiday. |
+| `holidays[].label` | Name in the calendar legend (default: the region or country code). |
+| `holidays[].localNames` | `true` to show holiday names in the local language instead of English. Also gives `GB` "Boxing Day" rather than "St. Stephen's Day". |
 | `people[]` | `name`, `born` (`YYYY-MM-DDTHH:mm`) and optional `timeUnknown: true` to hide the time and count from midnight. |
 | `bins.cutoffHour` | After this hour on collection day, show the *next* collection. |
 | `bins.collections[]` | `name`, `icon` (Lucide name or a file in `icons/`), `dayOfWeek` (0 = Sun), `frequency` (`weekly` / `biweekly`), `weekOffset` (0/1, which fortnight) and a `referenceDate` the fortnights count from. |
@@ -98,7 +102,7 @@ The footer picks one compliment per render by weighted lottery, like [MagicMirro
 | `morning`, `afternoon`, `evening`, `night` | 9–12, 12–18, 18–22, otherwise | 60 |
 | `day_<weather>`, `night_<weather>` | Current OpenWeather condition (`clear`, `clouds`, `rain`, `drizzle`, `snow`, `thunderstorm`, `mist`…) by day or night | 40 |
 | `<weather>` | Same, any time | 30 |
-| `holiday` | Today is a UK or Spanish regional bank holiday | 50 |
+| `holiday` | Today is a holiday in one of the `holidays` calendars | 50 |
 | `anytime` | Fallback when fewer than 10 match | 10 |
 
 Each key's weight is shared by its entries, so a single `"12-25": ["Happy Christmas!"]` still wins most of the time on the day.

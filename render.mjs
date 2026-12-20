@@ -16,7 +16,9 @@ const W = 1872, H = 1404;
 const API = CONFIG.api;
 const { lat: LAT, lon: LON } = CONFIG.location;
 const BUS_STOP = CONFIG.busStop;
-const ES_REGION = CONFIG.spainRegion.code;
+// Up to two holiday calendars (Nager.Date): the first is filled on the calendar, the second outlined.
+const HOLIDAYS = CONFIG.holidays ?? [{ country: "GB", region: "GB-ENG", label: "UK bank holiday", localNames: true }];
+if (HOLIDAYS.length > 2) console.warn(`holidays: only the first 2 of ${HOLIDAYS.length} calendars are shown`);
 const PEOPLE = CONFIG.people;
 const BINS = CONFIG.bins;
 
@@ -157,19 +159,21 @@ function aqiLabel(v) {
 
 // ---------- data ----------
 const yr = now.getFullYear();
-const [weather, buses, aqi, uk, es, esNext] = await Promise.all([
+const [weather, buses, aqi, ...holidayData] = await Promise.all([
   cached("weather", `${API}/weather?lat=${LAT}&lon=${LON}&units=metric&exclude=minutely,alerts`),
   cached("buses", `${API}/tfl/StopPoint/${BUS_STOP.id}/arrivals`),
   cached("aqi", `${API}/waqi/feed/${encodeURIComponent(CONFIG.location.aqiCity)}`),
-  cached("uk-holidays", "https://www.gov.uk/bank-holidays.json"),
-  cached(`es-holidays-${yr}`, `https://date.nager.at/api/v3/PublicHolidays/${yr}/ES`),
-  cached(`es-holidays-${yr + 1}`, `https://date.nager.at/api/v3/PublicHolidays/${yr + 1}/ES`),
+  ...HOLIDAYS.slice(0, 2).map((c) => cached(`holidays-${c.country}-${yr}`, `https://date.nager.at/api/v3/PublicHolidays/${yr}/${encodeURIComponent(c.country)}`)),
 ]);
-// date -> holiday name; the keys double as the sets of holiday dates.
-const ukDays = new Map((uk?.["england-and-wales"]?.events ?? [])
-  .map((e) => [e.date, /substitute/i.test(e.notes ?? "") ? `${e.title} (substitute)` : e.title]));
-const esDays = new Map([...(es ?? []), ...(esNext ?? [])]
-  .filter((h) => h.global || (h.counties ?? []).includes(ES_REGION)).map((h) => [h.date, h.name]));
+// One per calendar: { label, cls, days: Map(date -> name) }. Nationwide holidays plus the region's own.
+const calendars = HOLIDAYS.slice(0, 2).map((c, i) => ({
+  label: c.label ?? c.region ?? c.country,
+  cls: ["ha", "hb"][i],
+  days: new Map((holidayData[i] ?? [])
+    .filter((h) => h.global || (c.region && (h.counties ?? []).includes(c.region)))
+    .map((h) => [h.date, c.localNames ? h.localName : h.name])),
+}));
+const holidayClasses = (k) => calendars.filter((c) => c.days.has(k)).map((c) => c.cls);
 // Compliments are picked by weight, as in MagicScreen: a specific date beats a birthday, then the
 // time of day, the weather (day/night first), a bank holiday, and finally the general pool.
 // Each category's weight is shared by its items, so one "Happy Christmas!" isn't drowned out by
@@ -189,7 +193,7 @@ const compliment = (() => {
   const weighted = [
     [pool[today], 400], [pool[md], 300], [birthdays, 300], [pool[timeOfDay], 60],
     [cond && pool[`${dayNight}_${cond}`], 40], [cond && pool[cond], 30],
-    [(ukDays.has(today) || esDays.has(today)) && pool.holiday, 50],
+    [calendars.some((c) => c.days.has(today)) && pool.holiday, 50],
   ].flatMap(([list, w]) => (list || []).map((text, _, all) => ({ text, w: w / all.length })));
   if (weighted.length < 10) weighted.push(...(pool.anytime ?? []).map((text, _, all) => ({ text, w: 10 / all.length })));
   let r = Math.random() * weighted.reduce((sum, x) => sum + x.w, 0);
@@ -302,12 +306,12 @@ const calendarBlock = (big = false) => {
   const cells = Array.from({ length: lead }, () => `<div></div>`);
   for (let d = 1; d <= nDays; d++) {
     const dt = new Date(now.getFullYear(), now.getMonth(), d), k = ymd(dt);
-    const cls = [(dt.getDay() === 0 || dt.getDay() === 6) && "we", d === now.getDate() && "today", ukDays.has(k) && "uk", esDays.has(k) && "es"].filter(Boolean).join(" ");
+    const cls = [(dt.getDay() === 0 || dt.getDay() === 6) && "we", d === now.getDate() && "today", ...holidayClasses(k)].filter(Boolean).join(" ");
     cells.push(`<div class="${cls}">${d}</div>`);
   }
   return `<div class="cal${big ? " big" : ""}"><div class="calhead">${now.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</div>
     <div class="grid">${["M", "T", "W", "T", "F", "S", "S"].map((x) => `<div class="dow">${x}</div>`).join("")}${cells.join("")}</div>
-    <div class="legend"><span><i class="k uk"></i>UK bank holiday</span><span><i class="k es"></i>Spain / ${esc(CONFIG.spainRegion.name)}</span><span><i class="k we"></i>Weekend</span></div>
+    <div class="legend">${calendars.map((c) => `<span><i class="k ${c.cls}"></i>${esc(c.label)}</span>`).join("")}<span><i class="k we"></i>Weekend</span></div>
     ${big ? holidayList(first) : ""}</div>`;
 };
 
@@ -316,15 +320,15 @@ const calendarBlock = (big = false) => {
 const MAX_HOLIDAYS = 6;
 const holidayList = (first) => {
   const month = ymd(first).slice(0, 7), today = ymd(now);
-  const all = [...new Set([...ukDays.keys(), ...esDays.keys()])].filter((k) => k.startsWith(month)).sort();
+  const all = [...new Set(calendars.flatMap((c) => [...c.days.keys()]))].filter((k) => k.startsWith(month)).sort();
   if (!all.length) return `<div class="hols"><div class="muted">No bank holidays this month</div></div>`;
   const upcoming = all.filter((k) => k >= today).slice(0, MAX_HOLIDAYS);
   const past = all.filter((k) => k < today);
   const days = [...past.slice(Math.max(0, past.length - (MAX_HOLIDAYS - upcoming.length))), ...upcoming];
   return `<div class="hols">${days.map((k) => {
     const dt = new Date(`${k}T12:00`);
-    const names = [...new Set([ukDays.get(k), esDays.get(k)].filter(Boolean))].join(" · ");
-    const key = [ukDays.has(k) && "uk", esDays.has(k) && "es"].filter(Boolean).join(" ");
+    const names = [...new Set(calendars.map((c) => c.days.get(k)).filter(Boolean))].join(" · ");
+    const key = holidayClasses(k).join(" ");
     return `<div class="hol${k < ymd(now) ? " past" : ""}"><i class="k ${key}"></i><b>${dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })}</b><span class="holname">${esc(names)}</span></div>`;
   }).join("")}</div>`;
 };

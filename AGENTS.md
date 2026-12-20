@@ -77,7 +77,7 @@ Today weather, buses and air quality go through `CONFIG.api`, a small proxy that
 | `/tfl/<path>` | Any [TfL Unified API](https://api.tfl.gov.uk) path, query string passed through (used today: `StopPoint/<id>/arrivals`; e.g. `Line/victoria,northern/Status` works too) |
 | `/waqi/<path>` | Any [WAQI API](https://aqicn.org/api/) path (used today: `feed/<city>`) |
 
-To use an API without a proxy, call it directly in `cached()` with a key read from config (e.g. `CONFIG.openweather.key`), document the key in `config.example.json` with a placeholder, and keep the shape the blocks expect. Holidays (gov.uk, Nager.Date) and trains (Realtime Trains, token in `trains.token`) are already called directly.
+To use an API without a proxy, call it directly in `cached()` with a key read from config (e.g. `CONFIG.openweather.key`), document the key in `config.example.json` with a placeholder, and keep the shape the blocks expect. Holidays (Nager.Date) and trains (Realtime Trains, token in `trains.token`) are already called directly.
 
 ### Change compliments
 

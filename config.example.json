@@ -16,10 +16,19 @@
     "label": "Home → Work",
     "token": "YOUR_REALTIME_TRAINS_TOKEN"
   },
-  "spainRegion": {
-    "code": "ES-GA",
-    "name": "Galicia"
-  },
+  "holidays": [
+    {
+      "country": "GB",
+      "region": "GB-ENG",
+      "label": "UK bank holiday",
+      "localNames": true
+    },
+    {
+      "country": "ES",
+      "region": "ES-GA",
+      "label": "Spain / Galicia"
+    }
+  ],
   "people": [
     {
       "name": "Alex",

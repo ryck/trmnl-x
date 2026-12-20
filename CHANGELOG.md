@@ -6,7 +6,12 @@ What changed in how trmnl-x works, newest first and grouped by day. Docs, screen
 
 ### Added
 
-- The Family page lists this month's UK and Spanish bank holidays, with their day and name, under the calendar: up to 6, upcoming ones first, with past ones struck through. A holiday in both countries gets one combined marker.
+- `holidays` in `config.json` picks up to two bank holiday calendars for any country and region, from Nager.Date. It defaults to England (`GB-ENG`).
+- The Family page lists this month's bank holidays, with their day and name, under the calendar: up to 6, upcoming ones first, with past ones struck through. A holiday in both calendars gets one combined marker.
+
+### Changed
+
+- `spainRegion` is replaced by `holidays`, and UK holidays come from Nager.Date instead of gov.uk. To keep UK and Spanish holidays, use `"holidays": [{"country": "GB", "region": "GB-ENG", "label": "UK bank holiday", "localNames": true}, {"country": "ES", "region": "ES-MD", "label": "Spain / Madrid"}]` with your own region.
 
 ### Fixed
 
