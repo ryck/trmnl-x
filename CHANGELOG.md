@@ -8,6 +8,10 @@ What changed in how trmnl-x works, newest first and grouped by day. Docs, screen
 
 - The Family page lists this month's UK and Spanish bank holidays, with their day and name, under the calendar: up to 6, upcoming ones first, with past ones struck through. A holiday in both countries gets one combined marker.
 
+### Fixed
+
+- A config without a `trains` section renders without the trains list instead of failing.
+
 ## 2026-12-19
 
 ### Changed

@@ -374,6 +374,7 @@ async function fetchTrains() {
 }
 
 const trainsBlock = async (n = 3) => {
+  if (!TRAINS) return "";
   const t = await getTrains().catch((e) => ({ error: e.message }));
   const head = `<h2>${await icon("train-front", 36)} ${esc(TRAINS.label)}</h2>`;
   if (t.error) return head + `<div class="err">${esc(t.error)}</div>`;
