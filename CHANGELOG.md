@@ -12,6 +12,8 @@ What changed in how trmnl-x works, newest first and grouped by day. Docs, screen
 ### Changed
 
 - `spainRegion` is replaced by `holidays`, and UK holidays come from Nager.Date instead of gov.uk. To keep UK and Spanish holidays, list both calendars, as [`config.example.json`](https://github.com/ryck/trmnl-x/blob/main/config.example.json) does.
+- Missing data shows as a boxed message with an icon and what to check, in black rather than small grey text, and an empty bus or train list says so plainly. Without weather, the Outside page shows one large message instead of a near-empty page.
+- Realtime Trains errors say what to fix, e.g. "Check trains.token in config.json" for a rejected token.
 
 ### Fixed
 

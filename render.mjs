@@ -222,8 +222,13 @@ const agesBlock = () => {
   return `<div class="ages">${rows.join("")}</div>`;
 };
 
+// A widget's message in place of its data. "error": the data couldn't be fetched (boxed);
+// "empty": it arrived but there's nothing to show (plain).
+const notice = async (iconName, title, hint = "", kind = "error") =>
+  `<div class="notice ${kind}">${await icon(iconName, 44)}<div><b>${esc(title)}</b>${hint ? `<span>${esc(hint)}</span>` : ""}</div></div>`;
+
 const nowWeatherBlock = async (big = false) => {
-  if (!weather) return `<div class="err">Weather unavailable</div>`;
+  if (!weather) return notice("cloud-off", "Weather unavailable", "No answer from the weather service yet");
   const c = weather.current, night = c.dt < c.sunrise || c.dt > c.sunset;
   return `<div class="now${big ? " big" : ""}">${await icon(weatherIcon(c.weather[0], night), big ? 200 : 150, 1.25)}<div>
     <div class="temp">${Math.round(c.temp)}°</div><div class="desc">${esc(c.weather[0].description)}</div>
@@ -267,8 +272,8 @@ const skyBlock = async () => {
     <div class="skyrow">${await icon(moonIcon(t.moon_phase), 40)}<b>${moonName(t.moon_phase)}</b><span class="muted">full in ${nextFull}d</span></div></div>`;
 };
 
-const aqiBlock = (all = false) => {
-  if (!aqi?.data) return `<div class="err">AQI unavailable</div>`;
+const aqiBlock = async (all = false) => {
+  if (!aqi?.data) return notice("wind", "Air quality unavailable", "No answer from WAQI yet");
   const d = aqi.data, iv = (k) => d.iaqi?.[k]?.v ?? "–";
   const pol = [["pm25", "PM<sub>2.5</sub>"], ["pm10", "PM<sub>10</sub>"], ["o3", "O<sub>3</sub>"], ["no2", "NO<sub>2</sub>"], ["so2", "SO<sub>2</sub>"], ["co", "CO"]].slice(0, all ? 6 : 4);
   return `<div class="aqi"><div class="aqimain"><span class="aqinum">${d.aqi}</span><div class="aqilabel">${aqiLabel(d.aqi)}</div></div>
@@ -280,7 +285,7 @@ const busBlock = async (n = 6) => {
   return `<h2>${await icon("bus-front", 36)} ${esc(BUS_STOP.name)}</h2>${arr.length ? arr.map((b) => {
     const m = Math.floor(b.timeToStation / 60);
     return `<div class="bus"><span class="route">${esc(b.lineName)}</span><span class="dest">${esc(b.destinationName)}</span><span class="mins">${m < 1 ? "due" : m + "'"}</span></div>`;
-  }).join("") : `<div class="err">No buses</div>`}`;
+  }).join("") : await notice("clock", "No buses due", "", "empty")}`;
 };
 
 const binsBlock = async () => {
@@ -342,13 +347,13 @@ async function getTrains() {
   const cacheFile = ".cache/trains.json";
   const saved = fs.existsSync(cacheFile) ? fs.statSync(cacheFile).mtimeMs : 0;
   if (Date.now() - saved < 60e3) return JSON.parse(fs.readFileSync(cacheFile, "utf8"));
-  const result = await fetchTrains().catch((e) => ({ error: e.message }));
+  const result = await fetchTrains().catch((e) => ({ error: "No answer from Realtime Trains", detail: e.message }));
   if (!result.error) {
     fs.mkdirSync(".cache", { recursive: true });
     fs.writeFileSync(cacheFile, JSON.stringify(result));
     return result;
   }
-  console.warn("fetch failed (trains):", result.error);
+  console.warn("fetch failed (trains):", result.detail ?? result.error);
   return saved ? JSON.parse(fs.readFileSync(cacheFile, "utf8")) : result;
 }
 async function fetchTrains() {
@@ -356,13 +361,14 @@ async function fetchTrains() {
   let access = token;
   const t = await fetch("https://data.rtt.io/api/get_access_token", { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10000) });
   if (t.ok) access = (await t.json()).token;
-  else if (t.status !== 401 && t.status !== 403) return { error: `RTT token error (HTTP ${t.status})` };
+  else if (t.status !== 401 && t.status !== 403) return { error: `Realtime Trains token error (HTTP ${t.status})` };
   const r = await fetch(`https://data.rtt.io/gb-nr/location?code=${TRAINS.from}&filterTo=${TRAINS.to}&timeWindow=120`, {
     headers: { Authorization: `Bearer ${access}`, Accept: "application/json" },
     signal: AbortSignal.timeout(10000),
   });
   if (r.status === 204) return { trains: [] };
-  if (!r.ok) return { error: `RTT error (HTTP ${r.status})` };
+  if (r.status === 401 || r.status === 403) return { error: "Check trains.token in config.json" };
+  if (!r.ok) return { error: `Realtime Trains error (HTTP ${r.status})` };
   const data = await r.json();
   return {
     trains: (data.services ?? []).filter((s) => s.scheduleMetadata?.inPassengerService !== false).map((s) => {
@@ -381,9 +387,9 @@ const trainsBlock = async (n = 3) => {
   if (!TRAINS) return "";
   const t = await getTrains().catch((e) => ({ error: e.message }));
   const head = `<h2>${await icon("train-front", 36)} ${esc(TRAINS.label)}</h2>`;
-  if (t.error) return head + `<div class="err">${esc(t.error)}</div>`;
+  if (t.error) return head + await notice("triangle-alert", "Trains unavailable", t.error);
   const rows = t.trains.filter((x) => x.exp >= +now).slice(0, n);
-  if (!rows.length) return head + `<div class="err">No trains in the next 2 hours</div>`;
+  if (!rows.length) return head + await notice("clock", "No trains in the next 2 hours", "", "empty");
   return head + rows.map((x) => {
     const status = x.cancelled ? "Cancelled" : x.delay > 0 ? `+${x.delay}'` : "On time";
     return `<div class="train${x.cancelled ? " cancelled" : ""}"><span class="ttime">${hm(new Date(x.sched))}</span>
@@ -494,12 +500,14 @@ const col = (...parts) => `<div class="col">${parts.join("")}</div>`;
 const page = (n, ...cols) => `<div class="screen">${headerBlock}<div class="body cols${n}">${cols.join("")}</div>${complimentBlock()}</div>`;
 const pages = {
   home: page(2,
-    col(await nowWeatherBlock(), summaryBlock(), await hourlyBlock(), await forecastBlock(), aqiBlock(), progressBlock()),
+    col(await nowWeatherBlock(), summaryBlock(), await hourlyBlock(), await forecastBlock(), await aqiBlock(), progressBlock()),
     col(await busBlock(6), await trainsBlock(4), await binsBlock())),
   family: page(2, col(agesBlock(), await wifiMiniBlock()), col(calendarBlock(true))),
-  outside: page(2,
+  // Everything here is weather, so without it the page is one big notice.
+  outside: weather ? page(2,
     col(await nowWeatherBlock(true), summaryBlock(), await tilesBlock()),
-    col(chartBlock(), await weekBlock())),
+    col(chartBlock(), await weekBlock()))
+    : page(1, col(await notice("cloud-off", "Weather unavailable", "No answer from the weather service yet. This page fills in with the next good answer.", "error page"))),
 };
 
 const css = fs.readFileSync("style.css", "utf8").replaceAll("$W", W).replaceAll("$H", H);

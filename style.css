@@ -2,7 +2,13 @@
 html,body{width:$Wpx;height:$Hpx;background:#fff;color:#000;font-family:Inter,sans-serif;overflow:hidden}
 small{font-size:.6em;font-weight:400;margin-left:2px}
 .muted{color:#555;font-size:26px}
-.err{color:#555;font-size:28px;padding:16px 0}
+.notice{display:flex;align-items:center;gap:22px;font-size:30px;line-height:1.25;padding:6px 0}
+.notice svg{flex:none}
+.notice b{display:block;font-weight:700}
+.notice span{display:block;font-size:24px;margin-top:4px}
+.notice.error{border:3px solid #000;border-radius:14px;padding:20px 24px}
+.notice.page{margin:auto;max-width:1100px;gap:40px;font-size:48px;padding:48px 60px}
+.notice.page svg{width:110px;height:110px}.notice.page span{font-size:32px;margin-top:12px}
 
 .screen{display:flex;flex-direction:column;height:100%;padding:0 48px}
 header{display:flex;justify-content:space-between;align-items:center;height:96px;border-bottom:2px solid #000;margin-bottom:36px}

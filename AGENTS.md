@@ -29,7 +29,7 @@ There is no build step, framework or test suite: plain Node ESM, one dependency 
    - `esc(s)`: HTML-escape. **Escape every string that came from an API or config** in new code.
    - `ymd(d)` → `2026-12-25`, `hm(d)` → `08:00`, `DAY` = ms in a day.
 4. **Data.** One `Promise.all` under `// ---------- data ----------` fetches weather, buses, AQI and holidays in parallel. Trains are fetched in `getTrains()`.
-5. **Blocks.** Each widget is a `xxxBlock()` function (some `async`, because of `icon()`) that returns an HTML string. Most start with `<h2>${await icon(...)} Title</h2>`. Empty states: if the widget is **not configured**, return `""` so it disappears; if it is configured but the **data is missing or empty**, keep the heading and show `<div class="err">No buses</div>` (see `busBlock`, `trainsBlock`, `aqiBlock`).
+5. **Blocks.** Each widget is a `xxxBlock()` function (some `async`, because of `icon()`) that returns an HTML string. Most start with `<h2>${await icon(...)} Title</h2>`. Empty states: if the widget is **not configured**, return `""` so it disappears; if it is configured but the **data is missing or empty**, keep the heading and show `await notice(icon, title, hint, kind)`: `kind` `"error"` (the default, boxed) when the data couldn't be fetched, with a hint saying what to check; `"empty"` (plain) when it arrived but there's nothing to show (see `busBlock`, `trainsBlock`, `aqiBlock`). A page that is all one source, like Outside, can swap to a single `"error page"` notice.
 6. **Shared chrome.** `headerBlock` (time, date, weather, sunrise, sunset, moon, Wi-Fi, battery) and `complimentBlock()` appear on every page.
 7. **Pages.** Under `// ---------- pages ----------`:
    ```js
