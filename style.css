@@ -80,6 +80,13 @@ h2{font-size:34px;font-weight:600;display:flex;align-items:center;gap:12px}
 .legend{display:flex;gap:26px;font-size:24px;color:#333;margin-top:16px}
 .k{display:inline-block;width:20px;height:20px;border-radius:4px;margin-right:8px;vertical-align:-3px}
 .k.uk{background:#000}.k.es{border:2px solid #000}.k.we{background:#ddd}
+.hols{margin-top:24px;padding-top:20px;border-top:2px solid #000;display:flex;flex-direction:column;gap:12px;font-size:30px}
+.hol{display:flex;align-items:center;gap:18px;white-space:nowrap}
+.hol.past .holname{text-decoration:line-through;text-decoration-thickness:3px}
+.hol .k{width:24px;height:24px;margin:0;flex:none;box-sizing:border-box}
+.k.uk.es{border:2px solid #000;box-shadow:inset 0 0 0 3px #fff}
+.hol b{width:110px}
+.holname{overflow:hidden;text-overflow:ellipsis}
 
 .wifititle{font-weight:600;display:flex;align-items:center;gap:14px}
 

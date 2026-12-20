@@ -14,7 +14,7 @@ Pages rotate on each device wake-up:
 | Page | Shows |
 |---|---|
 | **Home** | Current weather, today's summary, next 24 h (with sunrise/sunset), 7-day forecast, air quality, year/month/week progress, live buses, live trains, next bin day |
-| **Family** | Ages (years/months/days) for each person, Christmas countdown, month calendar with weekends + UK and Spanish regional bank holidays, guest Wi-Fi QR code |
+| **Family** | Ages (years/months/days) for each person, Christmas countdown, month calendar with weekends + UK and Spanish regional bank holidays (listed by day and name below it), guest Wi-Fi QR code |
 | **Outside** | Detailed weather: conditions, summary, wind/UV/humidity/pressure/visibility/rain tiles, 24 h temperature + rain chart, 8-day outlook |
 
 | Home | Family | Outside |

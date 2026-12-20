@@ -165,9 +165,11 @@ const [weather, buses, aqi, uk, es, esNext] = await Promise.all([
   cached(`es-holidays-${yr}`, `https://date.nager.at/api/v3/PublicHolidays/${yr}/ES`),
   cached(`es-holidays-${yr + 1}`, `https://date.nager.at/api/v3/PublicHolidays/${yr + 1}/ES`),
 ]);
-const ukDays = new Set((uk?.["england-and-wales"]?.events ?? []).map((e) => e.date));
-const esDays = new Set([...(es ?? []), ...(esNext ?? [])]
-  .filter((h) => h.global || (h.counties ?? []).includes(ES_REGION)).map((h) => h.date));
+// date -> holiday name; the keys double as the sets of holiday dates.
+const ukDays = new Map((uk?.["england-and-wales"]?.events ?? [])
+  .map((e) => [e.date, /substitute/i.test(e.notes ?? "") ? `${e.title} (substitute)` : e.title]));
+const esDays = new Map([...(es ?? []), ...(esNext ?? [])]
+  .filter((h) => h.global || (h.counties ?? []).includes(ES_REGION)).map((h) => [h.date, h.name]));
 // Compliments are picked by weight, as in MagicScreen: a specific date beats a birthday, then the
 // time of day, the weather (day/night first), a bank holiday, and finally the general pool.
 // Each category's weight is shared by its items, so one "Happy Christmas!" isn't drowned out by
@@ -305,7 +307,26 @@ const calendarBlock = (big = false) => {
   }
   return `<div class="cal${big ? " big" : ""}"><div class="calhead">${now.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</div>
     <div class="grid">${["M", "T", "W", "T", "F", "S", "S"].map((x) => `<div class="dow">${x}</div>`).join("")}${cells.join("")}</div>
-    <div class="legend"><span><i class="k uk"></i>UK bank holiday</span><span><i class="k es"></i>Spain / ${esc(CONFIG.spainRegion.name)}</span><span><i class="k we"></i>Weekend</span></div></div>`;
+    <div class="legend"><span><i class="k uk"></i>UK bank holiday</span><span><i class="k es"></i>Spain / ${esc(CONFIG.spainRegion.name)}</span><span><i class="k we"></i>Weekend</span></div>
+    ${big ? holidayList(first) : ""}</div>`;
+};
+
+// This month's holidays under the big calendar, one row per day; past names struck through
+// (grey is too faint on the panel). At most MAX_HOLIDAYS rows: upcoming first, then the latest past.
+const MAX_HOLIDAYS = 6;
+const holidayList = (first) => {
+  const month = ymd(first).slice(0, 7), today = ymd(now);
+  const all = [...new Set([...ukDays.keys(), ...esDays.keys()])].filter((k) => k.startsWith(month)).sort();
+  if (!all.length) return `<div class="hols"><div class="muted">No bank holidays this month</div></div>`;
+  const upcoming = all.filter((k) => k >= today).slice(0, MAX_HOLIDAYS);
+  const past = all.filter((k) => k < today);
+  const days = [...past.slice(Math.max(0, past.length - (MAX_HOLIDAYS - upcoming.length))), ...upcoming];
+  return `<div class="hols">${days.map((k) => {
+    const dt = new Date(`${k}T12:00`);
+    const names = [...new Set([ukDays.get(k), esDays.get(k)].filter(Boolean))].join(" · ");
+    const key = [ukDays.has(k) && "uk", esDays.has(k) && "es"].filter(Boolean).join(" ");
+    return `<div class="hol${k < ymd(now) ? " past" : ""}"><i class="k ${key}"></i><b>${dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })}</b><span class="holname">${esc(names)}</span></div>`;
+  }).join("")}</div>`;
 };
 
 // Realtime Trains (data.rtt.io), same calls as MMM-UK-Realtime-Trains v2.

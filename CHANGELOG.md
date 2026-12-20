@@ -2,6 +2,12 @@
 
 What changed in how trmnl-x works, newest first and grouped by day. Docs, screenshots and other internal changes are left out.
 
+## 2026-12-20
+
+### Added
+
+- The Family page lists this month's UK and Spanish bank holidays, with their day and name, under the calendar: up to 6, upcoming ones first, with past ones struck through. A holiday in both countries gets one combined marker.
+
 ## 2026-12-19
 
 ### Changed
