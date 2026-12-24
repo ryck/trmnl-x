@@ -21,7 +21,9 @@ const CONFIG = (() => {
   } catch (e) {
     console.error(e.code === "ENOENT"
       ? `No config found at ${CONFIG_PATH}\nCopy config.example.json to it and fill it in, or set TRMNL_CONFIG. See "Configuration" in the README.`
-      : `Could not read config ${CONFIG_PATH}: ${e.message}`);
+      : e.code === "EISDIR"
+        ? `${CONFIG_PATH} is a directory, not a file.\nIn Docker this happens when the config.json you mount doesn't exist on the host: Docker creates an empty directory in its place. Put your config.json next to compose.yaml (or fix the volume path), remove the directory, and start again.`
+        : `Could not read config ${CONFIG_PATH}: ${e.message}`);
     process.exit(1);
   }
 })();

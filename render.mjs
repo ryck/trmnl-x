@@ -34,6 +34,14 @@ function loadConfig(file) {
   try {
     text = fs.readFileSync(file, "utf8");
   } catch (e) {
+    if (e.code === "EISDIR") {
+      console.error(`${file} is a directory, not a file.
+
+In Docker this happens when the config.json you mount doesn't exist on the host:
+Docker creates an empty directory in its place. Put your config.json next to
+compose.yaml (or fix the volume path), remove the directory, and start again.`);
+      process.exit(1);
+    }
     if (e.code !== "ENOENT") throw e;
     console.error(`No config found at ${file}
 

@@ -13,6 +13,7 @@ What changed in how trmnl-x works, newest first and grouped by day. Docs, screen
 
 - People's names and bin names with `&` or `<` show as written instead of breaking the page.
 - A bins section without `holidayExceptions` or `cutoffHour` no longer stops the render.
+- Mounting a `config.json` that doesn't exist on the host (Docker then mounts an empty directory) explains what happened instead of printing a stack trace.
 
 ## 2026-12-20
 
