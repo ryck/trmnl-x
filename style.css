@@ -20,7 +20,7 @@ header{display:flex;justify-content:space-between;align-items:center;height:96px
 .cols1{grid-template-columns:1fr}.cols2{grid-template-columns:1fr 1fr}.cols3{grid-template-columns:1fr 1fr 1fr}
 .col{padding:0 40px;border-left:2px solid #000;display:flex;flex-direction:column;gap:30px;min-width:0}
 .col:first-child{padding-left:0;border-left:0}.col:last-of-type{padding-right:0}
-.cols1 .col{justify-content:center;align-items:center}
+.col.center{justify-content:center;align-items:center}
 
 .date{font-size:36px;font-weight:500}
 .progress{display:flex;flex-direction:column;gap:14px;margin-top:auto}

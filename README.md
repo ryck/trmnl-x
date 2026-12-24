@@ -86,6 +86,7 @@ chmod 600 config.json
 | `complimentsFile` | Optional path to your own compliments file, used **instead of** the defaults in [`compliments.json`](compliments.json). Relative paths resolve next to `config.json`. |
 | `compliments` | Optional entries **added to** the list in use, under the same keys (see below). |
 | `server.port` | BYOS server port (default `4322`). |
+| `blocks` | Optional on/off switch per block: `{"trains": {"enabled": false}}`. Anything not listed stays on. Names: `weather`, `summary`, `hourly`, `forecast`, `aqi`, `progress`, `buses`, `trains`, `bins` (Home); `ages`, `wifi`, `calendar`, `holidays` (Family; `holidays` is the list under the calendar); `tiles`, `chart`, `week` (Outside; `weather` and `summary` appear there too); `compliment` (the footer on every page). A disabled block isn't fetched and doesn't need its config section. A column with every block off disappears and the others widen. |
 | `server.pages` | Playlist order (default `["home", "family", "outside"]`). |
 | `server.refreshSeconds` | How long the device sleeps between wake-ups (default `300`). |
 | `server.renderMinutes` | How often pages are re-rendered (default `5`). |

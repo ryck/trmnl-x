@@ -58,7 +58,7 @@ The BYOS server and the preview only run `render.mjs` and read `out/`; they neve
    };
    ```
 4. **CSS**: add a short rule set to `style.css` next to similar widgets (see `.bus`, `.train` for list rows). Follow the e-ink rules below.
-5. **Place it**: add `await tidesBlock()` to a `col(...)` in `pages`.
+5. **Place it**: add its name to `BLOCK_NAMES` near the top (so `blocks` in config.json can turn it off) and `await block("tides", tidesBlock)` to a `col(...)` in `pages`. Skip its fetch when it is off: `on("tides") && TIDES ? cached(...) : null`. Document the name in the README's `blocks` row.
 6. **Check** in `npm run dev`, on every page it appears on, with the E-ink toggle on.
 
 ### Add, remove or reorder a page

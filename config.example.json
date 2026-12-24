@@ -78,6 +78,11 @@
       "Happy anniversary!"
     ]
   },
+  "blocks": {
+    "progress": {
+      "enabled": true
+    }
+  },
   "server": {
     "port": 4322,
     "pages": [

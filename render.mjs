@@ -19,8 +19,15 @@ const BUS_STOP = CONFIG.busStop;
 // Up to two holiday calendars (Nager.Date): the first is filled on the calendar, the second outlined.
 const HOLIDAYS = CONFIG.holidays ?? [{ country: "GB", region: "GB-ENG", label: "UK bank holiday", localNames: true }];
 if (HOLIDAYS.length > 2) console.warn(`holidays: only the first 2 of ${HOLIDAYS.length} calendars are shown`);
-const PEOPLE = CONFIG.people;
+const PEOPLE = CONFIG.people ?? [];
 const BINS = CONFIG.bins;
+
+// Every block is on unless config.json's `blocks` has { "<name>": { "enabled": false } }.
+const BLOCK_NAMES = ["weather", "summary", "hourly", "forecast", "aqi", "progress", "buses", "trains", "bins",
+  "ages", "wifi", "calendar", "holidays", "tiles", "chart", "week", "compliment"];
+const BLOCKS = CONFIG.blocks ?? {};
+for (const k of Object.keys(BLOCKS)) if (!BLOCK_NAMES.includes(k)) console.warn(`blocks: unknown block "${k}" (known: ${BLOCK_NAMES.join(", ")})`);
+const on = (name) => BLOCKS[name]?.enabled !== false;
 
 function loadConfig(file) {
   let text;
@@ -130,12 +137,12 @@ function nextBins(n) {
   const day0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
   for (let i = 0; i < 28; i++) {
     const d = new Date(day0.getTime() + i * DAY);
-    if (i === 0 && n.getHours() >= BINS.cutoffHour) continue;
+    if (i === 0 && n.getHours() >= (BINS.cutoffHour ?? 7)) continue;
     // find what was originally scheduled on some date that maps to d
     const hits = [];
     for (let back = -7; back <= 7; back++) {
       const orig = new Date(d.getTime() + back * DAY);
-      const actual = BINS.holidayExceptions[ymd(orig)] ?? ymd(orig);
+      const actual = BINS.holidayExceptions?.[ymd(orig)] ?? ymd(orig);
       if (actual !== ymd(d)) continue;
       for (const c of BINS.collections) {
         if (orig.getDay() !== c.dayOfWeek) continue;
@@ -161,8 +168,8 @@ function aqiLabel(v) {
 const yr = now.getFullYear();
 const [weather, buses, aqi, ...holidayData] = await Promise.all([
   cached("weather", `${API}/weather?lat=${LAT}&lon=${LON}&units=metric&exclude=minutely,alerts`),
-  cached("buses", `${API}/tfl/StopPoint/${BUS_STOP.id}/arrivals`),
-  cached("aqi", `${API}/waqi/feed/${encodeURIComponent(CONFIG.location.aqiCity)}`),
+  on("buses") && BUS_STOP ? cached("buses", `${API}/tfl/StopPoint/${BUS_STOP.id}/arrivals`) : null,
+  on("aqi") ? cached("aqi", `${API}/waqi/feed/${encodeURIComponent(CONFIG.location.aqiCity)}`) : null,
   ...HOLIDAYS.slice(0, 2).map((c) => cached(`holidays-${c.country}-${yr}`, `https://date.nager.at/api/v3/PublicHolidays/${yr}/${encodeURIComponent(c.country)}`)),
 ]);
 // One per calendar: { label, cls, days: Map(date -> name) }. Nationwide holidays plus the region's own.
@@ -213,7 +220,7 @@ const progressBlock = () => `<div class="progress">${progress(now).map((p) => {
 const agesBlock = () => {
   const rows = PEOPLE.map((p) => {
     const b = new Date(p.born), a = age(b, now);
-    return `<div class="age"><div><div class="who">${p.name}</div><div class="born">${b.toLocaleDateString("en-GB")}${p.timeUnknown ? "" : ` · ${hm(b)}`}</div></div>
+    return `<div class="age"><div><div class="who">${esc(p.name)}</div><div class="born">${b.toLocaleDateString("en-GB")}${p.timeUnknown ? "" : ` · ${hm(b)}`}</div></div>
       <div class="num">${a.y}<small>y</small> ${a.m}<small>m</small> ${a.d}<small>d</small></div></div>`;
   });
   const c = nextChristmas(now), ms = c - now;
@@ -281,6 +288,7 @@ const aqiBlock = async (all = false) => {
 };
 
 const busBlock = async (n = 6) => {
+  if (!BUS_STOP) return "";
   const arr = (buses ?? []).sort((a, b) => a.timeToStation - b.timeToStation).slice(0, n);
   return `<h2>${await icon("bus-front", 36)} ${esc(BUS_STOP.name)}</h2>${arr.length ? arr.map((b) => {
     const m = Math.floor(b.timeToStation / 60);
@@ -289,6 +297,7 @@ const busBlock = async (n = 6) => {
 };
 
 const binsBlock = async () => {
+  if (!BINS?.collections?.length) return "";
   const bins = nextBins(now);
   if (!bins) return "";
   const then = nextBins(new Date(bins.date.getTime() + DAY));
@@ -297,12 +306,12 @@ const binsBlock = async () => {
   const date = (d) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   const when = isToday ? "Today" : isTomorrow ? "Tomorrow" : date(bins.date);
   const binIcon = (name) => BINS.collections.find((c) => c.name === name)?.icon ?? "trash";
-  const items = await Promise.all(bins.items.map(async (b) => `<div class="bin">${await icon(binIcon(b), 64, 1.75)}<span>${b}</span></div>`));
+  const items = await Promise.all(bins.items.map(async (b) => `<div class="bin">${await icon(binIcon(b), 64, 1.75)}<span>${esc(b)}</span></div>`));
   const urgent = isToday || isTomorrow;
   return `<div class="bins${urgent ? " urgent" : ""}">
     <div class="bintop"><div class="binrow">${items.join("")}</div>
       <div class="binwhen">${when}${urgent ? `<span class="binnote">${isTomorrow ? "put out tonight" : "collection today"}</span>` : ""}</div></div>
-    ${then ? `<div class="binthen"><span class="thenicons">${(await Promise.all(then.items.map(async (b) => `<span class="thenbin">${await icon(binIcon(b), 36, 1.75)}${b}</span>`))).join("")}</span><span>${date(then.date)}</span></div>` : ""}</div>`;
+    ${then ? `<div class="binthen"><span class="thenicons">${(await Promise.all(then.items.map(async (b) => `<span class="thenbin">${await icon(binIcon(b), 36, 1.75)}${esc(b)}</span>`))).join("")}</span><span>${date(then.date)}</span></div>` : ""}</div>`;
 };
 
 const calendarBlock = (big = false) => {
@@ -317,7 +326,7 @@ const calendarBlock = (big = false) => {
   return `<div class="cal${big ? " big" : ""}"><div class="calhead">${now.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</div>
     <div class="grid">${["M", "T", "W", "T", "F", "S", "S"].map((x) => `<div class="dow">${x}</div>`).join("")}${cells.join("")}</div>
     <div class="legend">${calendars.map((c) => `<span><i class="k ${c.cls}"></i>${esc(c.label)}</span>`).join("")}<span><i class="k we"></i>Weekend</span></div>
-    ${big ? holidayList(first) : ""}</div>`;
+    ${big && on("holidays") ? holidayList(first) : ""}</div>`;
 };
 
 // This month's holidays under the big calendar, one row per day; past names struck through
@@ -496,18 +505,29 @@ const headerBlock = await (async () => {
 })();
 
 // ---------- pages ----------
-const col = (...parts) => `<div class="col">${parts.join("")}</div>`;
-const page = (n, ...cols) => `<div class="screen">${headerBlock}<div class="body cols${n}">${cols.join("")}</div>${complimentBlock()}</div>`;
+// A block by name: its HTML, or "" when `blocks` disables it.
+const block = async (name, fn) => (on(name) ? await fn() : "");
+// Columns with nothing in them are dropped, so the rest widen; a page with no columns left says so.
+const col = (...parts) => (parts.join("").trim() ? `<div class="col">${parts.join("")}</div>` : "");
+const centred = (html) => `<div class="col center">${html}</div>`;
+const emptyPage = centred(await notice("eye-off", "Nothing to show", "Every block on this page is disabled in config.json.", "empty page"));
+const page = (...cols) => {
+  const c = cols.filter(Boolean);
+  return `<div class="screen">${headerBlock}<div class="body cols${c.length || 1}">${c.length ? c.join("") : emptyPage}</div>${on("compliment") ? complimentBlock() : ""}</div>`;
+};
 const pages = {
-  home: page(2,
-    col(await nowWeatherBlock(), summaryBlock(), await hourlyBlock(), await forecastBlock(), await aqiBlock(), progressBlock()),
-    col(await busBlock(6), await trainsBlock(4), await binsBlock())),
-  family: page(2, col(agesBlock(), await wifiMiniBlock()), col(calendarBlock(true))),
+  home: page(
+    col(await block("weather", nowWeatherBlock), await block("summary", summaryBlock), await block("hourly", hourlyBlock),
+      await block("forecast", forecastBlock), await block("aqi", aqiBlock), await block("progress", progressBlock)),
+    col(await block("buses", () => busBlock(6)), await block("trains", () => trainsBlock(4)), await block("bins", binsBlock))),
+  family: page(
+    col(await block("ages", agesBlock), await block("wifi", wifiMiniBlock)),
+    col(await block("calendar", () => calendarBlock(true)))),
   // Everything here is weather, so without it the page is one big notice.
-  outside: weather ? page(2,
-    col(await nowWeatherBlock(true), summaryBlock(), await tilesBlock()),
-    col(chartBlock(), await weekBlock()))
-    : page(1, col(await notice("cloud-off", "Weather unavailable", "No answer from the weather service yet. This page fills in with the next good answer.", "error page"))),
+  outside: weather ? page(
+    col(await block("weather", () => nowWeatherBlock(true)), await block("summary", summaryBlock), await block("tiles", tilesBlock)),
+    col(await block("chart", chartBlock), await block("week", weekBlock)))
+    : page(centred(await notice("cloud-off", "Weather unavailable", "No answer from the weather service yet. This page fills in with the next good answer.", "error page"))),
 };
 
 const css = fs.readFileSync("style.css", "utf8").replaceAll("$W", W).replaceAll("$H", H);
