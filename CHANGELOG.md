@@ -8,6 +8,7 @@ What changed in how trmnl-x works, newest first and grouped by day. Docs, screen
 
 - `blocks` in `config.json` turns any block off with `{"<name>": {"enabled": false}}`. Disabled blocks aren't fetched, columns left empty disappear, and an unknown name prints a warning with the valid ones.
 - The live preview has the trmnl-x favicon, with a red accent.
+- The Outside page's weather row has the weather icon over its description, the temperature beside it at the icon's height, and tonight's moon phase over its name at the right. Turn the moon off with the `moon` block.
 
 ### Fixed
 

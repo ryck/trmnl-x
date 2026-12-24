@@ -23,7 +23,7 @@ const PEOPLE = CONFIG.people ?? [];
 const BINS = CONFIG.bins;
 
 // Every block is on unless config.json's `blocks` has { "<name>": { "enabled": false } }.
-const BLOCK_NAMES = ["weather", "summary", "hourly", "forecast", "aqi", "progress", "buses", "trains", "bins",
+const BLOCK_NAMES = ["weather", "moon", "summary", "hourly", "forecast", "aqi", "progress", "buses", "trains", "bins",
   "ages", "wifi", "calendar", "holidays", "tiles", "chart", "week", "compliment"];
 const BLOCKS = CONFIG.blocks ?? {};
 for (const k of Object.keys(BLOCKS)) if (!BLOCK_NAMES.includes(k)) console.warn(`blocks: unknown block "${k}" (known: ${BLOCK_NAMES.join(", ")})`);
@@ -242,16 +242,28 @@ const agesBlock = () => {
 const notice = async (iconName, title, hint = "", kind = "error") =>
   `<div class="notice ${kind}">${await icon(iconName, 44)}<div><b>${esc(title)}</b>${hint ? `<span>${esc(hint)}</span>` : ""}</div></div>`;
 
+// An icon with its label underneath, as on Outside's weather row: the weather with its description,
+// and tonight's moon with its phase. Both are the same width, so the icons and the labels line up.
+const iconLabel = async (name, label, cls = "") =>
+  `<div class="nowicon${cls}">${await icon(name, 200, 1.25)}<span>${esc(label)}</span></div>`;
+
 const nowWeatherBlock = async (big = false) => {
   if (!weather) return notice("cloud-off", "Weather unavailable", "No answer from the weather service yet");
   const c = weather.current, night = c.dt < c.sunrise || c.dt > c.sunset;
-  return `<div class="now${big ? " big" : ""}">${await icon(weatherIcon(c.weather[0], night), big ? 200 : 150, 1.25)}<div>
+  // Outside: weather icon over its description, the temperature at the icon's height, the moon at the right.
+  if (big) {
+    const p = weather.daily[0].moon_phase;
+    return `<div class="now big">${await iconLabel(weatherIcon(c.weather[0], night), c.weather[0].description)}
+      <div class="temp">${Math.round(c.temp)}°</div>
+      ${on("moon") ? await iconLabel(moonIcon(p), moonName(p), " moon") : ""}</div>`;
+  }
+  return `<div class="now">${await icon(weatherIcon(c.weather[0], night), 150, 1.25)}<div>
     <div class="temp">${Math.round(c.temp)}°</div><div class="desc">${esc(c.weather[0].description)}</div>
     </div>
-    ${big ? "" : `<div class="nowstats">
+    <div class="nowstats">
       <div>${await icon("thermometer", 40, 2)}Feels <b>${Math.round(c.feels_like)}°</b></div>
       <div>${await icon("droplets", 40, 2)}<b>${c.humidity}%</b></div>
-      <div>${await icon("wind", 40, 2)}<b>${Math.round(c.wind_speed * 3.6)}</b> km/h</div></div>`}</div>`;
+      <div>${await icon("wind", 40, 2)}<b>${Math.round(c.wind_speed * 3.6)}</b> km/h</div></div></div>`;
 };
 
 const forecastBlock = async () => {

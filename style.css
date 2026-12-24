@@ -33,9 +33,13 @@ header{display:flex;justify-content:space-between;align-items:center;height:96px
 .age .who{font-size:44px;font-weight:600}.age .born{font-size:24px;color:#555;margin-top:2px}
 .age .num{font-size:48px;font-weight:600}.xmas{border-bottom:0}
 
-.now{display:flex;align-items:center;gap:28px}
+.now{display:flex;align-items:center;gap:28px}.now>svg{flex:none}
+.now.big{align-items:flex-start}
+.nowicon{flex:none;width:248px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.nowicon span{font-size:30px;font-weight:600;line-height:1.2;text-align:center}
+.nowicon:not(.moon) span{text-transform:capitalize}
 .temp{font-size:136px;font-weight:600;line-height:.9;letter-spacing:-4px}
-.now.big .temp{font-size:180px}
+.now.big .temp{font-size:150px;line-height:200px;flex:1;text-align:center;white-space:nowrap}
 .desc{font-size:34px;font-weight:500;text-transform:capitalize;margin:6px 0 4px}
 .forecast{display:grid;grid-template-columns:repeat(7,1fr);padding:18px 0}
 .forecast.hourly{grid-template-columns:repeat(8,1fr);border-bottom:0}
