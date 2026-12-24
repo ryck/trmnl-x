@@ -32,7 +32,17 @@ render();
 
 const PAGE_ICONS = { home: "house", family: "users", outside: "cloud-sun" };
 
+// The trmnl-x.ryck.dev favicon with a red accent, so the preview tab stands out from the site's.
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>.fg{stroke:#0a0a0a}.accent{fill:#c70000}@media (prefers-color-scheme:dark){.fg{stroke:#fafafa}.accent{fill:#ff6467}}</style>
+  <g class="fg" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="10" width="52" height="44" rx="8"/><path d="M17 24 H40"/><path d="M17 34 H30"/>
+  </g>
+  <rect x="35" y="31" width="12" height="12" rx="3" class="accent"/>
+</svg>`;
+
 const index = `<!doctype html><html><head><meta charset="utf-8"><title>TRMNL X preview</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <style>
 :root{--bg:#18181b;--panel:#232327;--line:#34343a;--fg:#e4e4e7;--muted:#9f9fa9;--accent:#fafafa;--ok:#4ade80;--bad:#f87171;--ease:cubic-bezier(.2,.8,.2,1)}
@@ -174,6 +184,7 @@ select("all");document.querySelector('nav button[data-p="all"]').classList.add("
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/") return res.end(index);
+  if (url.pathname === "/favicon.svg") { res.setHeader("Content-Type", "image/svg+xml"); return res.end(favicon); }
   if (url.pathname === "/version") return res.end(JSON.stringify({ version, error: lastError, rendering, renderedAt, fake }));
   if (url.pathname === "/render") { render(); return res.end("ok"); }
   const m = url.pathname.match(/^\/out\/([a-z]+)\.html$/);
